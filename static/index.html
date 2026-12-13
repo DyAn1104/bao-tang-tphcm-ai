@@ -1,1 +1,1100 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảo tàng Thành phố Hồ Chí Minh — Cổng thông tin & Hướng dẫn viên AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #faf6f0;
+      --bg-card: #ffffff;
+      --burgundy: #6b1d1d;
+      --burgundy-dark: #481111;
+      --gold: #c69c47;
+      --gold-soft: #f5ebd6;
+      --ink: #241e1a;
+      --muted: #665c54;
+      --border: #e6dcd0;
+      --shadow: 0 10px 30px rgba(72, 17, 17, 0.08);
+    }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Be Vietnam Pro", system-ui, sans-serif;
+      background: var(--bg-page);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    /* Bố cục 2 cột trên máy tính */
+    .app-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(370px, 1fr);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ===== CỘT TRÁI: TRƯNG BÀY BẢO TÀNG ===== */
+    .museum-column {
+      overflow-y: auto;
+      padding: 24px 36px 48px;
+      scroll-behavior: smooth;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-brand {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-crest {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--burgundy), var(--burgundy-dark));
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+      font-family: "Playfair Display", serif;
+      font-weight: 700;
+      font-size: 20px;
+      border: 1px solid var(--gold);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-family: "Playfair Display", serif;
+      font-size: 20px;
+      color: var(--burgundy-dark);
+      line-height: 1.2;
+    }
+
+    .brand-text span {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    /* Nút riêng Tham quan bảo tàng online */
+    .tour-online-btn {
+      text-decoration: none;
+      background: linear-gradient(135deg, var(--burgundy), var(--burgundy-dark));
+      color: #fff;
+      border: 1px solid var(--gold);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(72, 17, 17, 0.18);
+      transition: all 0.2s ease;
+    }
+
+    .tour-online-btn:hover {
+      background: var(--gold);
+      color: var(--burgundy-dark);
+      transform: translateY(-1px);
+    }
+
+    /* Thanh chuyển chế độ: Giới thiệu / 360 độ */
+    .view-switcher {
+      display: inline-flex;
+      gap: 8px;
+      background: #efe7dc;
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      align-self: flex-start;
+      border: 1px solid var(--border);
+    }
+
+    .switch-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .switch-tab:hover {
+      color: var(--burgundy-dark);
+    }
+
+    .switch-tab.active {
+      background: #ffffff;
+      color: var(--burgundy);
+      box-shadow: 0 2px 8px rgba(72, 17, 17, 0.1);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ===== KHUNG NHÚNG 360 ĐỘ ===== */
+    .tour-360-wrapper {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tour-360-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      background: #fdf9f2;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tour-360-info {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .tour-360-info strong {
+      color: var(--burgundy-dark);
+    }
+
+    .tour-360-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-secondary {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      color: var(--burgundy-dark);
+    }
+
+    .tour-360-frame-box {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - 235px);
+      min-height: 480px;
+      background: #1c1512;
+    }
+
+    .tour-360-frame-box iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    .tour-360-note {
+      padding: 10px 16px;
+      font-size: 12.5px;
+      color: var(--muted);
+      background: #fcfaf7;
+      border-top: 1px solid var(--border);
+    }
+
+    .tour-360-note a {
+      color: var(--burgundy);
+      font-weight: 600;
+    }
+
+    /* Hero Banner */
+    .hero-card {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      min-height: 300px;
+      background: linear-gradient(135deg, #3c0f0f 0%, #6b1d1d 55%, #8f5c25 100%);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .hero-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.72;
+      transition: transform 0.6s ease;
+    }
+
+    .hero-card:hover img { transform: scale(1.03); }
+
+    .hero-overlay {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      padding: 32px 28px 26px;
+      background: linear-gradient(to top, rgba(30, 8, 8, 0.92) 0%, rgba(30, 8, 8, 0.5) 60%, transparent 100%);
+      color: #fff;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(198, 156, 71, 0.22);
+      border: 1px solid rgba(198, 156, 71, 0.8);
+      color: #f9e4b7;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero-overlay h2 {
+      font-family: "Playfair Display", serif;
+      font-size: 30px;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .hero-overlay p {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.88);
+      max-width: 620px;
+    }
+
+    /* 3 Thẻ thông số nhanh */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-family: "Playfair Display", serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--burgundy);
+      margin-bottom: 4px;
+    }
+
+    .stat-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Tiêu đề mục */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin: 28px 0 14px;
+    }
+
+    .section-header h3 {
+      font-family: "Playfair Display", serif;
+      font-size: 22px;
+      color: var(--burgundy-dark);
+    }
+
+    .section-header span {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Lưới hình ảnh điểm nhấn */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .photo-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .photo-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+
+    .photo-thumb {
+      position: relative;
+      height: 175px;
+      background: linear-gradient(135deg, #5e1d1d, #9b6b32);
+      overflow: hidden;
+    }
+
+    .photo-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      color: #f9e4b7;
+      font-size: 13px;
+      background: radial-gradient(circle at top right, #8f5c25, #481111);
+    }
+
+    .photo-thumb.is-fallback img { display: none; }
+    .photo-thumb.is-fallback .photo-fallback { display: flex; }
+
+    .photo-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .photo-body h4 {
+      font-size: 15.5px;
+      color: var(--burgundy-dark);
+      margin-bottom: 6px;
+    }
+
+    .photo-body p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      flex: 1;
+    }
+
+    .ask-link {
+      align-self: flex-start;
+      background: none;
+      border: none;
+      color: var(--burgundy);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ask-link:hover {
+      color: var(--gold);
+      text-decoration: underline;
+    }
+
+    /* Lưới 9 phòng trưng bày */
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .room-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+
+    .room-chip:hover {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    .room-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .room-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      display: block;
+    }
+
+    /* Footer thông tin liên hệ */
+    .info-footer {
+      margin-top: 28px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--gold);
+      border-radius: 12px;
+      padding: 16px 18px;
+      font-size: 13px;
+      color: var(--muted);
+      display: grid;
+      gap: 6px;
+    }
+
+    .info-footer strong { color: var(--ink); }
+    .info-footer a { color: var(--burgundy); font-weight: 600; }
+
+    /* ===== CỘT PHẢI: TRỢ LÝ AI HƯỚNG DẪN VIÊN ===== */
+    .chat-column {
+      background: #ffffff;
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      box-shadow: -8px 0 24px rgba(72, 17, 17, 0.05);
+    }
+
+    .chat-header {
+      background: linear-gradient(135deg, var(--burgundy-dark), var(--burgundy));
+      color: #fff;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--gold);
+    }
+
+    .guide-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .guide-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--gold-soft);
+      color: var(--burgundy-dark);
+      border: 2px solid var(--gold);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .guide-meta h3 {
+      font-size: 15.5px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .guide-status {
+      font-size: 12px;
+      color: #f7e4bc;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+    }
+
+    .reset-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover { background: rgba(255, 255, 255, 0.24); }
+
+    .quick-prompts {
+      padding: 10px 16px;
+      background: #fcf9f4;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .prompt-chip {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-family: inherit;
+      color: var(--burgundy-dark);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .prompt-chip:hover {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+    }
+
+    #chat-box {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #fcfaf7;
+    }
+
+    .msg {
+      max-width: 88%;
+      padding: 11px 15px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.55;
+      word-wrap: break-word;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--burgundy);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.model {
+      align-self: flex-start;
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    .msg.model p { margin-bottom: 8px; }
+    .msg.model p:last-child { margin-bottom: 0; }
+    .msg.model ul, .msg.model ol { padding-left: 20px; margin: 6px 0; }
+    .msg.model li { margin-bottom: 4px; }
+    .msg.model strong { color: var(--burgundy-dark); }
+    .msg.model table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 12.5px; }
+    .msg.model th, .msg.model td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+    .msg.model th { background: var(--gold-soft); }
+
+    #chat-form {
+      padding: 14px 16px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+
+    #user-input {
+      flex: 1;
+      padding: 11px 14px;
+      border: 1px solid #d5c7b8;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    #user-input:focus { border-color: var(--burgundy); }
+
+    #send-btn {
+      padding: 0 18px;
+      border: none;
+      border-radius: 12px;
+      background: var(--burgundy);
+      color: #fff;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    #send-btn:hover { background: var(--burgundy-dark); }
+    #send-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Giao diện responsive trên điện thoại / máy tính bảng */
+    @media (max-width: 1024px) {
+      .app-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+        overflow: visible;
+      }
+      .museum-column {
+        overflow: visible;
+        padding: 20px 18px 28px;
+      }
+      .stats-grid, .gallery-grid, .rooms-grid {
+        grid-template-columns: 1fr;
+      }
+      .tour-360-frame-box {
+        height: 62vh;
+        min-height: 360px;
+      }
+      .chat-column {
+        height: 82vh;
+        border-left: none;
+        border-top: 3px solid var(--gold);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- CỘT TRÁI: THÔNG TIN, HÌNH ẢNH & CHẾ ĐỘ 360 ĐỘ -->
+    <main class="museum-column">
+      <header class="top-brand">
+        <div class="brand-title">
+          <div class="brand-crest">BT</div>
+          <div class="brand-text">
+            <h1>Bảo tàng Thành phố Hồ Chí Minh</h1>
+            <span>Di tích Kiến trúc Nghệ thuật cấp Quốc gia</span>
+          </div>
+        </div>
+        <a
+          class="tour-online-btn"
+          href="https://www.360view.vn/gallery/data/projects/vietnam/tp_hcm/baotangtp__05022011/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Tham quan bảo tàng online ↗
+        </a>
+      </header>
+
+      <!-- Thanh chuyển chế độ xem -->
+      <div class="view-switcher" role="tablist">
+        <button class="switch-tab active" id="tab-info" type="button" onclick="switchView('info')">
+          Khám phá & Trưng bày
+        </button>
+        <button class="switch-tab" id="tab-360" type="button" onclick="switchView('tour360')">
+          Chế độ Tham quan 360°
+        </button>
+      </div>
+
+      <!-- TAB 1: THÔNG TIN & HÌNH ẢNH -->
+      <div id="panel-info" class="tab-panel active">
+        <section class="hero-card">
+          <img src="/static/images/dinh-gia-long.jpg" alt="Dinh Gia Long - Bảo tàng Thành phố Hồ Chí Minh" onerror="this.style.display='none'" />
+          <div class="hero-overlay">
+            <span class="hero-badge">Dinh Gia Long (1885 – 1890) · Số 65 Lý Tự Trọng, P. Sài Gòn</span>
+            <h2>Dấu ấn hơn 135 năm giữa lòng Sài Gòn – TP.HCM</h2>
+            <p>
+              Công trình kiến trúc Âu – Á độc đáo do KTS Alfred Foulhoux thiết kế, lưu giữ ký ức lịch sử, văn hóa, kinh tế đô thị và hệ thống hầm trú ẩn bí mật dưới lòng đất.
+            </p>
+          </div>
+        </section>
+
+        <section class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Giờ mở cửa</div>
+            <div class="stat-value">08:00 – 17:00</div>
+            <div class="stat-sub">Mở xuyên trưa, mở cả Thứ Hai & ngày Lễ</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Giá vé (từ 01/10/2026)</div>
+            <div class="stat-value">60.000 VNĐ</div>
+            <div class="stat-sub">Giảm 50%: 30.000đ · Miễn phí: Trẻ em, HS–SV</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Kho di sản</div>
+            <div class="stat-value">45.666 hiện vật</div>
+            <div class="stat-sub">9 phòng cố định & 2 Bảo vật Quốc gia</div>
+          </div>
+        </section>
+
+        <div class="section-header">
+          <h3>Không gian & Điểm nhấn nổi bật</h3>
+          <span>Bấm "Hỏi Mẫn" để nghe thuyết minh ngay</span>
+        </div>
+
+        <section class="gallery-grid">
+          <article class="photo-card">
+            <div class="photo-thumb">
+              <img src="/static/images/mat-tien.jpg" alt="Kiến trúc mặt tiền Dinh Gia Long" onerror="this.parentElement.classList.add('is-fallback')" />
+              <div class="photo-fallback">
+                <strong>Ảnh: Mặt tiền Dinh Gia Long</strong>
+                <span>Thêm file static/images/mat-tien.jpg</span>
+              </div>
+            </div>
+            <div class="photo-body">
+              <h4>Kiến trúc Âu – Á Dinh Gia Long</h4>
+              <p>Khởi công năm 1885, nổi bật với hàng cột đôi gợi dáng Bảo tàng Louvre, phù điêu cổ điển và mái ngói Á Đông giữa khuôn viên gần 2 ha.</p>
+              <button class="ask-link" onclick="askGuide('Hãy giới thiệu chi tiết về kiến trúc mặt tiền và lịch sử Dinh Gia Long.')">Hỏi Mẫn chi tiết →</button>
+            </div>
+          </article>
+
+          <article class="photo-card">
+            <div class="photo-thumb">
+              <img src="/static/images/cau-thang.jpg" alt="Cầu thang gỗ đôi cổ điển" onerror="this.parentElement.classList.add('is-fallback')" />
+              <div class="photo-fallback">
+                <strong>Ảnh: Cầu thang gỗ đôi</strong>
+                <span>Thêm file static/images/cau-thang.jpg</span>
+              </div>
+            </div>
+            <div class="photo-body">
+              <h4>Cầu thang gỗ đôi & Hành lang vòm</h4>
+              <p>Sảnh chính cao rộng với cầu thang gỗ đôi đối xứng, gạch hoa văn cổ điển và dãy cửa chớp đón ánh sáng tự nhiên — góc check-in biểu tượng của bảo tàng.</p>
+              <button class="ask-link" onclick="askGuide('Quy định chụp ảnh tại bảo tàng và cầu thang cổ điển như thế nào?')">Hỏi Mẫn chi tiết →</button>
+            </div>
+          </article>
+
+          <article class="photo-card">
+            <div class="photo-thumb">
+              <img src="/static/images/ham-bi-mat.jpg" alt="Hầm trú ẩn bí mật Dinh Gia Long" onerror="this.parentElement.classList.add('is-fallback')" />
+              <div class="photo-fallback">
+                <strong>Ảnh: Hầm trú ẩn bí mật</strong>
+                <span>Thêm file static/images/ham-bi-mat.jpg</span>
+              </div>
+            </div>
+            <div class="photo-body">
+              <h4>Hầm trú ẩn bí mật (Mở cửa lại 2026)</h4>
+              <p>Xây dựng giai đoạn 1962–1963 sâu 4 m bằng bê tông dày 1 m, tuyến tham quan mới dài khoảng 150 m kết nối 6 căn phòng chức năng và 4 lối vào.</p>
+              <button class="ask-link" onclick="askGuide('Kể cho tôi nghe về lịch sử và cấu trúc Hầm trú ẩn bí mật dưới lòng Dinh Gia Long.')">Hỏi Mẫn chi tiết →</button>
+            </div>
+          </article>
+
+          <article class="photo-card">
+            <div class="photo-thumb">
+              <img src="/static/images/bao-vat.jpg" alt="2 Bảo vật Quốc gia tại Bảo tàng TP.HCM" onerror="this.parentElement.classList.add('is-fallback')" />
+              <div class="photo-fallback">
+                <strong>Ảnh: 2 Bảo vật Quốc gia</strong>
+                <span>Thêm file static/images/bao-vat.jpg</span>
+              </div>
+            </div>
+            <div class="photo-body">
+              <h4>Hai Bảo vật Quốc gia độc bản</h4>
+              <p>Lưu giữ Ấn đồng "Lương Tài Hầu chi ấn" (1833) của danh tướng Trần Văn Năng và Khuôn in "Tín phiếu mệnh giá 5 đồng" (1947).</p>
+              <button class="ask-link" onclick="askGuide('Giới thiệu chi tiết về 2 Bảo vật Quốc gia đang lưu giữ tại Bảo tàng TP.HCM.')">Hỏi Mẫn chi tiết →</button>
+            </div>
+          </article>
+        </section>
+
+        <div class="section-header">
+          <h3>9 Phòng trưng bày cố định</h3>
+          <span>Chọn phòng để hỏi Hướng dẫn viên Mẫn</span>
+        </div>
+
+        <section class="rooms-grid">
+          <button class="room-chip" onclick="askGuide('Phòng Thiên nhiên – Khảo cổ có những hiện vật gì nổi bật?')">
+            <span class="room-num">Phòng 01</span>
+            <span class="room-name">Thiên nhiên – Khảo cổ</span>
+          </button>
+          <button class="room-chip" onclick="askGuide('Phòng Địa lý – Hành chính trưng bày những gì?')">
+            <span class="room-num">Phòng 02</span>
+            <span class="room-name">Địa lý – Hành chính</span>
+          </button>
+          <button class="room-chip" onclick="askGuide('Giới thiệu phòng Thương cảng – Thương mại – Dịch vụ.')">
+            <span class="room-num">Phòng 03</span>
+            <span class="room-name">Thương cảng – Thương mại</span>
+          </button>
+          <button class="room-chip" onclick="askGuide('Phòng Công nghiệp – Tiểu thủ công nghiệp giới thiệu 5 nghề truyền thống nào?')">
+            <span class="room-num">Phòng 04</span>
+            <span class="room-name">Công nghiệp – Thủ công</span>
+          </button>
+          <button class="room-chip" onclick="askGuide('Phòng Văn hóa Sài Gòn – TP.HCM trưng bày văn hóa những dân tộc nào?')">
+            <span class="room-num">Phòng 05</span>
+            <span class="room-name">Văn hóa Sài Gòn – TP.HCM</span>
+          </button>
+          <button class="room-chip" onclick="askGuide('Các mốc lịch sử chính ở phòng Đấu tranh cách mạng 1930 – 1954 là gì?')">
+            <span class="room-num">Phòng 06</span>
+            <span class="room-name">Đấu tranh 1930 – 1954</span>
+          </button>
+          <button class="room-chip" onclick="askGuide('Phòng Đấu tranh cách mạng 1954 – 1975 có hiện vật nào tiêu biểu?')">
+            <span class="room-num">Phòng 07</span>
+            <span class="room-name">Đấu tranh 1954 – 1975</span>
+          </button>
+          <button class="room-chip" onclick="askGuide('Giới thiệu các kỷ vật nổi bật tại phòng Kỷ vật kháng chiến.')">
+            <span class="room-num">Phòng 08</span>
+            <span class="room-name">Kỷ vật kháng chiến</span>
+          </button>
+          <button class="room-chip" onclick="askGuide('Phòng Tiền Việt Nam trưng bày những loại tiền cổ quý hiếm nào?')">
+            <span class="room-num">Phòng 09</span>
+            <span class="room-name">Tiền Việt Nam (TK X – nay)</span>
+          </button>
+        </section>
+
+        <footer class="info-footer">
+          <div><strong>Địa chỉ:</strong> Số 65 Lý Tự Trọng, phường Sài Gòn, Thành phố Hồ Chí Minh (cách Dinh Độc Lập 300 m).</div>
+          <div><strong>Di chuyển:</strong> Metro Tuyến số 1 xuống Ga Nhà hát Thành phố (~450 m) hoặc Ga Bến Thành (~700 m); xe buýt 04, 18, 36, 109, 152.</div>
+          <div>
+            <strong>Liên hệ & Trải nghiệm số:</strong> (028) 3829 9741 (nhánh 109) ·
+            <a href="https://hcmc-museum.edu.vn" target="_blank" rel="noopener noreferrer">hcmc-museum.edu.vn</a> ·
+            <a href="https://sanpham.starglobal3d.com/smart-museum-3d/hcmc-museum/" target="_blank" rel="noopener noreferrer">Smart Museum 3D ↗</a>
+          </div>
+        </footer>
+      </div>
+
+      <!-- TAB 2: CHẾ ĐỘ THAM QUAN 360 ĐỘ TRỰC TIẾP -->
+      <div id="panel-tour360" class="tab-panel">
+        <div class="tour-360-wrapper">
+          <div class="tour-360-bar">
+            <div class="tour-360-info">
+              <strong>Không gian 360° Bảo tàng TP.HCM</strong> · Kéo chuột để xoay, vừa xem vừa hỏi Mẫn ở cột bên phải
+            </div>
+            <div class="tour-360-actions">
+              <button class="btn-secondary" type="button" onclick="reloadTour360()">Tải lại khung</button>
+              <a
+                class="btn-secondary"
+                href="https://www.360view.vn/gallery/data/projects/vietnam/tp_hcm/baotangtp__05022011/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Mở toàn màn hình ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="tour-360-frame-box">
+            <iframe
+              id="tour-360-iframe"
+              title="Tham quan 360 độ Bảo tàng Thành phố Hồ Chí Minh"
+              allowfullscreen
+              allow="fullscreen; gyroscope; accelerometer"
+              loading="lazy"
+            ></iframe>
+          </div>
+
+          <div class="tour-360-note">
+            Nếu khung 360° không hiển thị do trình duyệt chặn nhúng từ trang bên ngoài, bạn hãy bấm vào nút
+            <a href="https://www.360view.vn/gallery/data/projects/vietnam/tp_hcm/baotangtp__05022011/" target="_blank" rel="noopener noreferrer">
+              Tham quan bảo tàng online ↗
+            </a>
+            để mở trực tiếp trang 360view.vn.
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- CỘT PHẢI: HƯỚNG DẪN VIÊN AI -->
+    <aside class="chat-column">
+      <div class="chat-header">
+        <div class="guide-profile">
+          <div class="guide-avatar">M</div>
+          <div class="guide-meta">
+            <h3>Hướng dẫn viên Mẫn</h3>
+            <div class="guide-status">
+              <span class="status-dot"></span>
+              <span>Trợ lý AI Bảo tàng TP.HCM</span>
+            </div>
+          </div>
+        </div>
+        <button class="reset-btn" id="reset-btn" type="button">Làm mới</button>
+      </div>
+
+      <div class="quick-prompts">
+        <button class="prompt-chip" onclick="askGuide('Giá vé và đối tượng miễn giảm năm 2026 như thế nào?')">Giá vé 2026</button>
+        <button class="prompt-chip" onclick="askGuide('Gợi ý cho tôi lộ trình tham quan bảo tàng trong 2 tiếng.')">Lộ trình 2 tiếng</button>
+        <button class="prompt-chip" onclick="askGuide('Bảo tàng TP.HCM khác gì với Bảo tàng Lịch sử và Bến Nhà Rồng?')">Phân biệt bảo tàng</button>
+        <button class="prompt-chip" onclick="askGuide('Đi Metro số 1 đến bảo tàng như thế nào?')">Cách đi Metro</button>
+      </div>
+
+      <div id="chat-box"></div>
+
+      <form id="chat-form">
+        <input id="user-input" type="text" placeholder="Hỏi Mẫn về giá vé, hiện vật, lịch sử..." autocomplete="off" required />
+        <button id="send-btn" type="submit">Gửi</button>
+      </form>
+    </aside>
+  </div>
+
+  <script>
+    const TOUR_360_URL = "https://www.360view.vn/gallery/data/projects/vietnam/tp_hcm/baotangtp__05022011/";
+    const tourIframe = document.getElementById("tour-360-iframe");
+    let tourLoaded = false;
+
+    window.switchView = function (viewName) {
+      const is360 = viewName === "tour360";
+      document.getElementById("tab-info").classList.toggle("active", !is360);
+      document.getElementById("tab-360").classList.toggle("active", is360);
+      document.getElementById("panel-info").classList.toggle("active", !is360);
+      document.getElementById("panel-tour360").classList.toggle("active", is360);
+
+      if (is360 && !tourLoaded) {
+        tourIframe.src = TOUR_360_URL;
+        tourLoaded = true;
+      }
+    };
+
+    window.reloadTour360 = function () {
+      tourIframe.src = TOUR_360_URL;
+      tourLoaded = true;
+    };
+
+    const chatBox = document.getElementById("chat-box");
+    const chatForm = document.getElementById("chat-form");
+    const userInput = document.getElementById("user-input");
+    const sendBtn = document.getElementById("send-btn");
+    const resetBtn = document.getElementById("reset-btn");
+
+    const WELCOME_MESSAGE =
+      "Xin chào! Tôi là **Hướng dẫn viên Mẫn** của **Bảo tàng Thành phố Hồ Chí Minh** (65 Lý Tự Trọng).\n\n" +
+      "Bạn có thể bật **Chế độ Tham quan 360°** hoặc bấm vào các khu vực trưng bày bên trái để vừa xem không gian bảo tàng vừa hỏi tôi về **giá vé 2026, kiến trúc Dinh Gia Long, Hầm bí mật** hay **2 Bảo vật Quốc gia** nhé!";
+
+    let messages = [];
+    let isSending = false;
+
+    function renderMarkdown(text) {
+      if (window.marked && window.DOMPurify) {
+        return DOMPurify.sanitize(marked.parse(text));
+      }
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\n/g, "<br>");
+    }
+
+    function appendMessage(role, text) {
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      if (role === "model") {
+        div.innerHTML = renderMarkdown(text);
+      } else {
+        div.textContent = text;
+      }
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return div;
+    }
+
+    function initChat() {
+      messages = [];
+      chatBox.innerHTML = "";
+      appendMessage("model", WELCOME_MESSAGE);
+    }
+
+    async function sendMessage(text) {
+      const cleanText = text.trim();
+      if (!cleanText || isSending) return;
+
+      isSending = true;
+      userInput.value = "";
+      sendBtn.disabled = true;
+
+      appendMessage("user", cleanText);
+      messages.push({ role: "user", text: cleanText });
+
+      const loadingEl = appendMessage("model", "*Mẫn đang tra cứu thông tin...*");
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages }),
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.detail || "Không kết nối được tới máy chủ");
+        }
+
+        const data = await res.json();
+        loadingEl.innerHTML = renderMarkdown(data.reply);
+        messages.push({ role: "model", text: data.reply });
+      } catch (error) {
+        loadingEl.textContent = "Rất tiếc, đã xảy ra lỗi: " + error.message;
+        messages.pop();
+      } finally {
+        isSending = false;
+        sendBtn.disabled = false;
+        chatBox.scrollTop = chatBox.scrollHeight;
+        userInput.focus();
+      }
+    }
+
+    window.askGuide = function (question) {
+      sendMessage(question);
+      if (window.innerWidth <= 1024) {
+        document.querySelector(".chat-column").scrollIntoView({ behavior: "smooth" });
+      }
+    };
+
+    chatForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      sendMessage(userInput.value);
+    });
+
+    resetBtn.addEventListener("click", () => {
+      if (!isSending) initChat();
+    });
+
+    initChat();
+  </script>
+</body>
+</html>
