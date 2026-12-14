@@ -18,6 +18,11 @@ if not api_key:
 
 client = genai.Client(api_key=api_key)
 
+MODEL_LIST = [
+    os.getenv("GEMINI_MODEL", "gemini-4-hydrogen"),
+    "gemini-3.5-flash-lite",
+]
+
 instruction_path = BASE_DIR / "system_instruction.txt"
 knowledge_path = BASE_DIR / "knowledge.md"
 
@@ -63,26 +68,35 @@ def chat_with_gem(payload: ChatRequest) -> dict[str, str]:
     if not payload.messages:
         raise HTTPException(status_code=400, detail="Danh sách tin nhắn trống")
 
-    try:
-        # Giữ tối đa 20 tin nhắn gần nhất để tiết kiệm token trên gói miễn phí
-        recent_messages = payload.messages[-20:]
-        contents = [
-            types.Content(
-                role=message.role,
-                parts=[types.Part.from_text(text=message.text)],
-            )
-            for message in recent_messages
-        ]
-
-        response = client.models.generate_content(
-            model="gemini-4-hydrogen",
-            contents=contents,
-            config=types.GenerateContentConfig(
-                system_instruction=SYSTEM_INSTRUCTION,
-                temperature=0.6,
-                max_output_tokens=2048,
-            ),
+    recent_messages = payload.messages[-12:]
+    contents = [
+        types.Content(
+            role=message.role,
+            parts=[types.Part.from_text(text=message.text)],
         )
-        return {"reply": response.text or ""}
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
+        for message in recent_messages
+    ]
+
+    last_error = None
+    for model_name in MODEL_LIST:
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=contents,
+                config=types.GenerateContentConfig(
+                    system_instruction=SYSTEM_INSTRUCTION,
+                    temperature=0.6,
+                    max_output_tokens=2048,
+                ),
+            )
+            return {"reply": response.text or ""}
+        except Exception as exc:
+            last_error = exc
+            if "429" in str(exc) or "RESOURCE_EXHAUSTED" in str(exc):
+                continue
+            raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    raise HTTPException(
+        status_code=429,
+        detail="Hướng dẫn viên Mẫn tạm hết lượt hỗ trợ miễn phí trong ngày, vui lòng thử lại sau ít phút.",
+    ) from last_error
