@@ -98,5 +98,5 @@ def chat_with_gem(payload: ChatRequest) -> dict[str, str]:
 
     raise HTTPException(
         status_code=429,
-        detail="Hướng dẫn viên Mẫn tạm hết lượt hỗ trợ miễn phí trong ngày, vui lòng thử lại sau ít phút.",
+        detail="Hướng dẫn viên Mãn tạm hết lượt hỗ trợ miễn phí trong ngày, vui lòng thử lại sau ít phút.",
     ) from last_error
